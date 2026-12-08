@@ -1,73 +1,81 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# mks-backend-challenge-ber_valim
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend challenge project: a NestJS API for a condominium cinema, where users can browse movies and make reservations. The repository contains the data model and module structure for users, movies, genres, posters, reservations and authentication.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+> Status: work in progress. The modules and entities are defined, but the services still return the default NestJS scaffold messages, and there are no migration files in the repository yet.
 
-## Description
+## Tech stack
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node.js and TypeScript
+- NestJS
+- TypeORM with PostgreSQL
+- bcryptjs for password hashing
+- Docker Compose (PostgreSQL and pgAdmin)
+- Jest for tests
+- ESLint and Prettier
 
-## Installation
+## Data model
 
-```bash
-$ npm install
-```
+| Entity | Main fields | Relations |
+|---|---|---|
+| User | name, email (unique), password, admin, created, updated and deleted timestamps | One user has many reservations |
+| Movie | title (unique), description | Many movies belong to one genre; one movie has one poster; one movie has many reservations |
+| Genre | name (enum: comedy, drama, action, horror, science fiction) | One genre has many movies |
+| Poster | image, director name, rating (1 to 10), age rating (G, PG, PG-13, R, NC-17) | One poster belongs to one movie |
+| Reservation | date, hour, reservation code | Many reservations belong to one user and one movie |
 
-## Running the app
+![DER](./DER.png)
 
-```bash
-# development
-$ npm run start
+## Modules and routes
 
-# watch mode
-$ npm run start:dev
+Each module has the five standard REST handlers (create, list, get by id, update, delete).
 
-# production mode
-$ npm run start:prod
-```
+| Module | Base route |
+|---|---|
+| Users | /users |
+| Movies | /movie |
+| Genres | /genre |
+| Posters | /poster |
+| Reservations | /reservation |
+| Auth | /auth |
 
-## Test
+The auth module is still the NestJS scaffold and does not issue tokens yet.
+
+## Getting started
+
+Prerequisites: Node.js, Docker and Docker Compose.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+git clone https://github.com/bervalim/mks-backend-challenge-ber_valim.git
+cd mks-backend-challenge-ber_valim
+npm install
 ```
 
-## Support
+Create a `.env` file with the database variables read by the project:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```
+DB_HOST=
+DB_PORT=5432
+DB_USERNAME=
+DB_PASSWORD=
+DB_NAME=
+DB_ADMIN_EMAIL=
+```
 
-## Stay in touch
+Start PostgreSQL and pgAdmin with Docker Compose, then start the API:
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+docker compose up -d
+npm run start:dev
+```
 
-## License
+The API listens on port 3000 and pgAdmin is available on port 8081.
 
-Nest is [MIT licensed](LICENSE).
+Migration scripts available in `package.json`: `npm run migration:generate`, `npm run migration:run` and `npm run migration:revert`.
+
+## Tests
+
+```bash
+npm run test
+npm run test:e2e
+```
